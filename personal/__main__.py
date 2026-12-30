@@ -390,6 +390,9 @@ def make_web(port):
             elif path == "/api/autoloop/watch":
                 from . import issues
                 self.send(200, issues.watch_status())
+            elif path == "/api/compare" or path.startswith("/api/compare/"):  # 一题多做 / 双模型对比：列表、详情与 Diff（personal/compare.py）
+                from . import compare
+                self.send(200, compare.handle_get(path, parse_qs(urlsplit(self.path).query), active_project_config(), DATA))
             elif path == "/api/chats":  # 对话页：只读的助理（personal/chat.py），对话只存本机
                 from . import chat
                 self.send(200, chat.listing(DATA))
@@ -525,6 +528,9 @@ def make_web(port):
             if path == "/api/issue-drafts/scan":  # 读新需求：记状态后立刻返回，后台刷新微信明文库再触发中台；聊天内容不经过工作台
                 from . import issue_drafts
                 self.send(200, issue_drafts.start_scan(data=DATA)); return
+            if path == "/api/compare" or path.startswith("/api/compare/"):  # 一题多做 / 双模型对比：开隔离工作区、执行、测验、采纳与安全清理，不写 GitHub
+                from . import compare
+                self.send(200, compare.handle_post(path, body, active_project_config(), DATA)); return
             if path == "/api/chat/send":  # 发一条消息：后台起只读的 Claude，立刻返回对话 id，页面再读进度
                 from . import chat
                 self.send(200, chat.send(str(body.get("text") or ""), body.get("id") or None, data=DATA)); return

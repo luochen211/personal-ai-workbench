@@ -13,6 +13,7 @@ import { ChatPanel } from "./Chat";
 import { following as followingPr } from "./PrParts";
 import { SNOOZABLE, attachDrafts, inboxHash, issueBucket, mergeThreads, replyCount, withIssues, withMode } from "./InboxParts";
 import { SnoozeSection } from "./Snooze";
+import { CompareHost, CompareStart } from "./Compare";
 import { DraftPanel } from "./Drafts";
 import { BoardsPanel, BriefPanel, LearningPanel } from "./AssistantPanels";
 import { ReviewPanel } from "./Review";
@@ -415,6 +416,7 @@ export default function App() {
       {online && <SnoozeSection key={selected.subject} item={{ subject: selected.subject, their_at: selected.their_at ?? "" }} held={selected.snooze}
         can={!selected.snooze && (!!selectedDraft || SNOOZABLE.includes(issueBucket(selected)))}
         changed={message => { setNotice(message, selected.subject); void refresh().catch(e => setError(errorMessage(e))); }} />}
+      {online && <CompareStart key={`cmp-${selected.subject}`} issue={selected} />}
       <section className="detail-section"><h3>Agent 处理</h3>
         {canHandoff(online, selected) && !selected.snooze && [switchButton(selected, !!selectedDraft), ...nextButtons(selected)].flatMap(b => b ? [b] : []).map(b => <button key={`${b.text}-${b.mode ?? "one"}`} className={b.primary ? "primary" : b.drawerOnly ? "ghost" : ""} disabled={busy || b.disabled} onClick={() => void handoff(selected, b.mode, !!b.force)}>{busy ? "交给中…" : b.text}</button>)}
         {online && !selectedDraft && selected.switch && <p className="meta">Agent 第 {selected.switch.run} 轮（只回复）说这条要改代码：{selected.switch.line}</p>}
@@ -441,5 +443,6 @@ export default function App() {
     </Modal>}
     {pluginsOpen && <Plugins close={() => setPluginsOpen(false)} changed={() => void loadWechat()} />}
     {messages && <Modal title="最近 GitHub 消息" close={() => setMessages(null)}><Inbox online={online} feed={feed} initialProject={messages.project} onProject={id => { setMessages(null); closeIssue(); openProject(id); }} /></Modal>}
+    {online && <CompareHost />}
   </div>;
 }
